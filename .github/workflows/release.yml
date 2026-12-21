@@ -1,0 +1,76 @@
+name: Release HeroSpeed
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+      - name: Validate tag and test
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$ ]]
+          go vet ./...
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...
+          go test -race ./...
+      - name: Build static archives
+        shell: bash
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          set -euo pipefail
+          mkdir dist
+          version="${GITHUB_REF_NAME#v}"
+          flags="-s -w -X main.version=$version -X main.build=release-$GITHUB_SHA"
+          for pair in linux/amd64 linux/arm64 windows/amd64 windows/arm64 darwin/arm64 darwin/amd64; do
+            os="${pair%/*}"
+            arch="${pair#*/}"
+            bin=herospeed
+            if [[ "$os" == windows ]]; then bin=herospeed.exe; fi
+            GOOS="$os" GOARCH="$arch" go build -mod=readonly -trimpath -ldflags "$flags" -o "$RUNNER_TEMP/$bin" ./cmd/herospeed
+            if [[ "$pair" == linux/amd64 ]]; then
+              [[ "$("$RUNNER_TEMP/$bin" version)" == "herospeed $version (release-$GITHUB_SHA)" ]]
+            fi
+            zip -qj "dist/herospeed_${os}_${arch}.zip" "$RUNNER_TEMP/$bin" LICENSE
+          done
+          cd dist
+          sha256sum *.zip > checksums.txt
+          sha256sum --check checksums.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: release
+          path: dist
+      - name: Publish archives and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum --check checksums.txt
+          gh release create "$GITHUB_REF_NAME" *.zip checksums.txt --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "HeroSpeed $GITHUB_REF_NAME" --generate-notes
