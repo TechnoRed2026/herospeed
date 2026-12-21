@@ -18,6 +18,8 @@ curl -fsSL https://raw.githubusercontent.com/TechnoRed2026/herospeed/main/script
 irm https://raw.githubusercontent.com/TechnoRed2026/herospeed/main/scripts/get.ps1 | iex
 ```
 
+The installer uses a prebuilt release when one exists. Otherwise it builds from source and, on Linux and macOS, downloads a checksum-verified Go toolchain first if Go 1.21+ is missing (set `HEROSPEED_SOURCE=1` to always build from source).
+
 **Update** on any platform: `herospeed update` (or run the install command again). The installers and the updater verify a SHA-256 checksum before replacing anything. With Go installed you can also run `go install github.com/TechnoRed2026/herospeed/cmd/herospeed@latest`.
 
 ## Use it

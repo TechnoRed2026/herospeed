@@ -12,6 +12,18 @@ function Install-HeroSpeed {
     if ($LASTEXITCODE) { throw 'HeroSpeed update failed.' }
     return
   }
+  $fromSource = {
+    $go = Get-Command go.exe -ErrorAction SilentlyContinue
+    if (!$go) { throw 'No release yet and Go is not installed. Install Go from https://go.dev/dl, then run this command again.' }
+    Write-Host '  [*] No prebuilt release yet; building from source...' -ForegroundColor Magenta
+    $dir = Split-Path -Parent $target
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    $ref = if ($tag) { $tag } else { 'main' }
+    $env:GOBIN = $dir; $env:CGO_ENABLED = '0'; $env:GOTOOLCHAIN = 'auto'
+    & go.exe install "github.com/TechnoRed2026/herospeed/cmd/herospeed@$ref"
+    if ($LASTEXITCODE) { throw 'Build failed.' }
+    Write-Host "  [*] Installed $target (add $dir to your PATH if needed)" -ForegroundColor Magenta
+  }
   $cpu = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
   if ($cpu -notin 'AMD64', 'ARM64') { throw 'No prebuilt release for this CPU. With Go: go install github.com/TechnoRed2026/herospeed/cmd/herospeed@latest' }
   $asset = "herospeed_windows_$($cpu.ToLowerInvariant()).zip"
@@ -23,7 +35,8 @@ function Install-HeroSpeed {
     Write-Host "  [*] Downloading $asset and verifying SHA-256..." -ForegroundColor Magenta
     $sums = Join-Path $tmp 'checksums.txt'
     $zip = Join-Path $tmp $asset
-    Invoke-WebRequest -UseBasicParsing -TimeoutSec 30 -Uri "$base/checksums.txt" -OutFile $sums
+    try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 30 -Uri "$base/checksums.txt" -OutFile $sums }
+    catch { & $fromSource; return }
     $pattern = '^([0-9a-f]{64})\s+' + [regex]::Escape($asset) + '$'
     $lines = @(Get-Content -LiteralPath $sums | Where-Object { $_ -match $pattern })
     if ($lines.Count -ne 1 -or $lines[0] -notmatch $pattern) { throw 'Missing or invalid checksum.' }
