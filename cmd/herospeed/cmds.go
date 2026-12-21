@@ -10,8 +10,8 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"herospeed/internal/ookla"
-	"herospeed/internal/store"
+	"github.com/TechnoRed2026/herospeed/internal/ookla"
+	"github.com/TechnoRed2026/herospeed/internal/store"
 )
 
 func (a *app) serversCmd(ctx context.Context, args []string) error {

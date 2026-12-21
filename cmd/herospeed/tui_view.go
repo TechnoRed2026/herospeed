@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/TechnoRed2026/herospeed/internal/ookla"
 	"github.com/charmbracelet/lipgloss"
-	"herospeed/internal/ookla"
 )
 
 const listTop = 3

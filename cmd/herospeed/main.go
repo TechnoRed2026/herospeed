@@ -10,9 +10,9 @@ import (
 	"os/signal"
 	"strings"
 
+	"github.com/TechnoRed2026/herospeed/internal/proxy"
+	"github.com/TechnoRed2026/herospeed/internal/store"
 	"golang.org/x/term"
-	"herospeed/internal/proxy"
-	"herospeed/internal/store"
 )
 
 var version, build = "0.1.0", "dev"

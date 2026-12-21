@@ -1,4 +1,4 @@
-module herospeed
+module github.com/TechnoRed2026/herospeed
 
 go 1.26.0
 

@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/TechnoRed2026/herospeed/internal/ookla"
+	"github.com/TechnoRed2026/herospeed/internal/store"
 	tea "github.com/charmbracelet/bubbletea"
-	"herospeed/internal/ookla"
-	"herospeed/internal/store"
 )
 
 type page int

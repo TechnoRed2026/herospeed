@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/TechnoRed2026/herospeed/internal/ookla"
+	"github.com/TechnoRed2026/herospeed/internal/store"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
-	"herospeed/internal/ookla"
-	"herospeed/internal/store"
 )
 
 func sampleResult(ago time.Duration, down, up float64) ookla.Result {

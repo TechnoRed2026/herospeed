@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/TechnoRed2026/herospeed/internal/ookla"
+	"github.com/TechnoRed2026/herospeed/internal/store"
 	"github.com/charmbracelet/lipgloss"
-	"herospeed/internal/ookla"
-	"herospeed/internal/store"
 )
 
 // engine prepares Options with a client and TCP dialer that share one proxy choice.

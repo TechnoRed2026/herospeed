@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"herospeed/internal/ookla"
+	"github.com/TechnoRed2026/herospeed/internal/ookla"
 )
 
 func TestSettingsRoundTripAndDefaults(t *testing.T) {

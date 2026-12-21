@@ -134,7 +134,7 @@ func fetch(ctx context.Context, c *http.Client, url string, limit int64) ([]byte
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "herospeed/"+version)
+	req.Header.Set("User-Agent", "github.com/TechnoRed2026/herospeed/"+version)
 	resp, err := c.Do(req)
 	if err != nil {
 		return nil, err

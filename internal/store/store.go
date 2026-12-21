@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"herospeed/internal/ookla"
-	"herospeed/internal/proxy"
+	"github.com/TechnoRed2026/herospeed/internal/ookla"
+	"github.com/TechnoRed2026/herospeed/internal/proxy"
 )
 
 // Settings are the user's saved defaults. Proxy passwords should be written as

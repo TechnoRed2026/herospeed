@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"herospeed/internal/ookla"
-	"herospeed/internal/store"
+	"github.com/TechnoRed2026/herospeed/internal/ookla"
+	"github.com/TechnoRed2026/herospeed/internal/store"
 )
 
 // fakeServer is a minimal Ookla TCP endpoint.

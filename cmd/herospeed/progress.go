@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 
-	"herospeed/internal/ookla"
+	"github.com/TechnoRed2026/herospeed/internal/ookla"
 )
 
 // liveLine rewrites one status line on stderr while a test runs.
